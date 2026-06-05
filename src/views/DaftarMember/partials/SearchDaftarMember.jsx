@@ -1,0 +1,19 @@
+import React from "react";
+
+export default function SearchDaftarMember({ keyword, keywordChange }) {
+    return (
+        <>
+            <label className="w-12 flex-none xl:w-auto xl:flex-initial mr-2">
+                Pencarian
+            </label>
+            <input
+                id="tabulator-html-filter-value"
+                value={keyword}
+                onChange={(event => keywordChange(event.target.value))}
+                type="text"
+                className="form-control sm:w-40 2xl:w-full mt-2 sm:mt-0"
+                placeholder="Cari..."
+            />
+        </>
+    )
+}

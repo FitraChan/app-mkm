@@ -2,7 +2,7 @@ import React from "react";
 import DaftarMemberItemList from "@/views/HasilRekrut/partials/DaftarMemberItemList";
 
 export default function DaftarMemberList({ daftarMember }) {
-//console.log(daftarMember)
+
     return(
         <div className="overflow-x-auto">
             <table className="table table-striped">

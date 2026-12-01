@@ -6,7 +6,7 @@ import {useEffect, useState} from "react";
 import {getMemberAdminDetail} from "@/utils/api";
 
 function Main() {
-  const { id,nama } = useParams();
+  const { id,nama,program,idTahun } = useParams();
   const [daftarMbm, setDaftarMbm] = useState([]);
   const [detailMember, setDetailMember] = useState('');
   const [rekrut, setRekrut] = useState('');
@@ -25,11 +25,10 @@ function Main() {
   const endIndex = startIndex + limit;
 
   useEffect(() => {
-      getMemberAdminDetail(id).then(({ data, profile, bonus, rekrut }) => {
-//
-       // console.log('bonusmain1',bonus.total);
-
-
+      getMemberAdminDetail(id,program,idTahun).then(({ data, profile, bonus, rekrut }) => {   
+        
+        console.log('bonus',bonus);
+        
           setDaftarMbm(data);
           setDetailMember(profile);
           setRekrut(rekrut);
@@ -40,11 +39,21 @@ function Main() {
 
   const filteredDaftarMbm = daftarMbm.filter((daftarMember) => {
 
-    var nama = daftarMember.str_nm_aplikan ? daftarMember.str_nm_aplikan : daftarMember.str_nama
-      return nama.toLowerCase().includes(
-          keyword.toLowerCase()
-      );
-  });
+    const nama = (
+        daftarMember.str_nm_aplikan ??
+        daftarMember.str_nama ??
+        daftarMember.str_nm_mhs ??
+        daftarMember.str_nm_cm ??
+        ''
+    ).toString();
+
+  
+
+    return nama.toLowerCase().includes(
+        (keyword ?? '').toLowerCase()
+    );
+
+});
 
   const currentItems = keyword ? filteredDaftarMbm.slice(0, endIndex) :  filteredDaftarMbm.slice(startIndex, endIndex);
 
@@ -62,7 +71,7 @@ function Main() {
  };
 
 
-console.log('bonusmain',bonus);
+
 
   return (
     <>
@@ -79,6 +88,7 @@ console.log('bonusmain',bonus);
             total={filteredDaftarMbm.length}
             limit={limit}
             paginate={paginate}
+            program={program}
           />
       </div>
 

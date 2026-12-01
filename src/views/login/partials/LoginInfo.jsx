@@ -13,7 +13,7 @@ export default function LoginInfo() {
             <span className="text-white text-lg ml-3"></span>
         </a>
         <div className="my-auto">
-            <a href="https://mgm.stikom-bali.ac.id/">
+            <a href="#">
                 <img
                     alt="Midone Tailwind HTML Admin Template"
                     className="-intro-x w-1/2 -mt-16"

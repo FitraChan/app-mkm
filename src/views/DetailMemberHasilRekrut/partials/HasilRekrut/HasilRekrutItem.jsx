@@ -3,20 +3,24 @@ import {Lucide, Tippy} from "@/base-components";
 import DetailHasilRekrut from "@/views/DetailMemberHasilRekrut/partials/HasilRekrut/DetailHasilRekrut";
 import logoStikom from "@/assets/images/logostikom.png"
 
-export default function HasilRekrutItem({no, index, namaLengkap,status,email, noHp, foto, daftarReg, gelombangReg, jurusan }) {
+export default function HasilRekrutItem({no, index, namaLengkap,status,email, noHp, foto, daftarReg, gelombangReg, jurusan, program }) {
     const [detailModal, setDetailModal] = useState(false);
 
     const state = () => {
         let state;
-        if(status == null || status == 0){
-            state = 'Aplikan';
-        }else if (status.mahasiswa == null) {
-            state = 'Cama';
-        }else{
-            state = 'Mahasiswa';
-        }
 
-        return state;
+       
+            if(status == null || status == 0){
+                state = 'Aplikan';
+            }else if (status.mahasiswa == null && (program == 1 || program == 0)) {
+                state = 'Cama';
+            }else{
+                state = 'Mahasiswa';
+            }
+
+            return state;
+
+        
     }
 
     return (

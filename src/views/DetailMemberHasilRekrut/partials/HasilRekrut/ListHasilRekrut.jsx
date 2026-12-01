@@ -2,11 +2,12 @@ import React from "react";
 import HasilRekrutItem from "@/views/DetailMemberHasilRekrut/partials/HasilRekrut/HasilRekrutItem";
 import PaginationHasilRekrut from "@/views/DetailMemberHasilRekrut/partials/HasilRekrut/PaginationHasilRekrut";
 
-export default function ListHasilRekrut({ daftarMember, keyword, keywordChange, total, limit, currentPage ,paginate }) {
+export default function ListHasilRekrut({ daftarMember, keyword, keywordChange, total, limit, currentPage, paginate, program }) {
+
+console.log('daftarMember',daftarMember);
 
 
-
-        var halamanAwal = (currentPage > 1) ? (currentPage * limit) - limit : 0;
+    var halamanAwal = (currentPage > 1) ? (currentPage * limit) - limit : 0;
 
     return (
         <div className="col-span-12 lg:col-span-7 2xl:col-span-8 mt-5">
@@ -33,51 +34,114 @@ export default function ListHasilRekrut({ daftarMember, keyword, keywordChange, 
                 <div className="overflow-auto lg:overflow-visible -mt-3">
                     <table className="table table-striped">
                         <thead>
-                        <tr>
-                        <th className="whitespace-nowrap !py-5">No</th>
-                            <th className="whitespace-nowrap !py-5">Nama</th>
-                            <th className="whitespace-nowrap !py-5">Status</th>
-                            <th className="whitespace-nowrap text-right">Email</th>
-                            <th className="whitespace-nowrap text-right">No Hp</th>
-                            <th className="whitespace-nowrap text-right">Aksi</th>
-                        </tr>
+                            <tr>
+                                <th className="whitespace-nowrap !py-5">No</th>
+                                <th className="whitespace-nowrap !py-5">Nama</th>
+                                <th className="whitespace-nowrap !py-5">Status</th>
+                                <th className="whitespace-nowrap text-right">Email</th>
+                                <th className="whitespace-nowrap text-right">No Hp</th>
+                                <th className="whitespace-nowrap text-right">Aksi</th>
+                            </tr>
                         </thead>
                         <tbody>
-                        {
-                            daftarMember.map((data, index) => (
+                            {
+                                daftarMember.map((data, index) => {
 
-                              data.aplikan === null ?
+                                    // PROGRAM 1
+                                    if (Number(program) === 1 || Number(program) === 0) {
 
-                              <HasilRekrutItem
-                                  no = {halamanAwal++}
-                                  index={index}
-                                  id={data.id}
-                                  namaLengkap={data.str_nm_aplikan}
-                                  status = {0}
-                                  email={data.str_email}
-                                  alamat = {data.str_alamat_asal}
-                                  noHp={data.str_no_hp}
-                                  foto={data.gambar}
+                                        return (
+                                            data.aplikan === null ?
 
-                              />
+                                                <HasilRekrutItem
+                                                    key={data.id}
+                                                    no={halamanAwal++}
+                                                    index={index}
+                                                    id={data.id}
+                                                    namaLengkap={data.str_nm_aplikan}
+                                                    status={0}
+                                                    email={data.str_email}
+                                                    alamat={data.str_alamat_asal}
+                                                    noHp={data.str_no_hp}
+                                                    foto={data.gambar}
+                                                    program = {1}
+                                                />
 
-                              :
-                                <HasilRekrutItem
-                                  no = {halamanAwal++}
-                                    index={index}
-                                    id={data.id}
-                                    namaLengkap={data.str_nm_aplikan}
-                                    status = {data.aplikan.cama}
-                                    email={data.str_email}
-                                    alamat = {data.str_alamat_asal}
-                                    noHp={data.str_no_hp}
-                                    foto={data.gambar}
-                                    daftarReg={data.aplikan.bol_cama === 0 ? "": data.aplikan.bonus_daftar_reg}
-                                    gelombangReg={data.aplikan.bol_cama === 0 ? "": data.aplikan.bonus_gelombang_reg}
-                                    jurusan={data.aplikan.prodi.str_nm_prodi}
-                                />
-                            ))
-                        }
+                                                :
+
+                                                <HasilRekrutItem
+                                                    key={data.id}
+                                                    no={halamanAwal++}
+                                                    index={index}
+                                                    id={data.id}
+                                                    namaLengkap={data.str_nm_aplikan}
+                                                    status={data.aplikan.cama}
+                                                    email={data.str_email}
+                                                    alamat={data.str_alamat_asal}
+                                                    noHp={data.str_no_hp}
+                                                    foto={data.gambar}
+                                                    daftarReg={
+                                                        data.aplikan.bol_cama === 0
+                                                            ? ""
+                                                            : data.aplikan.bonus_daftar_reg
+                                                    }
+                                                    gelombangReg={
+                                                        data.aplikan.bol_cama === 0
+                                                            ? ""
+                                                            : data.aplikan.bonus_gelombang_reg
+                                                    }
+                                                    jurusan={data.aplikan.prodi?.str_nm_prodi}
+                                                     program = {1}
+                                                />
+                                        );
+                                    }
+
+                                    // PROGRAM 2
+                                    if (Number(program) === 2) {
+
+                                        return (
+                                            <HasilRekrutItem
+                                                key={data.id}
+                                                no={halamanAwal++}
+                                                index={index}
+                                                id={data.id}
+                                                namaLengkap={
+                                                    data.str_nm_mhs ??
+                                                    data.str_nm_cm ??
+                                                    '-'
+                                                }
+                                                status={data.str_nm_mhs ? data.str_nm_mhs : 0}
+                                                email={
+                                                    data.str_imel_mhs ??
+                                                    data.str_imel ??
+                                                    '-'
+                                                }
+                                                alamat={data.str_alamat_dps ?? '-'}
+                                                noHp={
+                                                    data.str_hp_mhs ??
+                                                    data.str_hp ??
+                                                    '-'
+                                                }
+                                                foto={data.gambar}
+                                                daftarReg={
+                                                        data.bonus_daftar_reg
+                                                            ? data.bonus_daftar_reg
+                                                            : 0
+                                                    }
+                                                    gelombangReg={
+                                                         data.bonus_gelombang_reg
+                                                            ? data.bonus_gelombang_reg
+                                                            : 0
+                                                    }
+                                                jurusan={data.prodi?.str_nm_prodi ?? '-'}
+                                                program = {2}
+                                            />
+                                        );
+                                    }
+
+                                    return null;
+                                })
+                            }
                         </tbody>
                     </table>
                 </div>
@@ -88,7 +152,7 @@ export default function ListHasilRekrut({ daftarMember, keyword, keywordChange, 
                 limit={limit}
                 currentPage={currentPage}
 
-                paginate ={paginate} />
+                paginate={paginate} />
         </div>
     )
 }

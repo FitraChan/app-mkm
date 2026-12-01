@@ -1,192 +1,345 @@
-import React, {useEffect, useState,useRef} from "react";
-import {LoadingIcon, Lucide, Modal, ModalBody, ModalFooter, ModalHeader, Tippy,Notification} from "@/base-components";
-//import {getTahunAjaran} from "@/utils/api";
-import {getFeePendaftaran,getGelombangAdmin,updateBonusDaftar} from "@/utils/api";
+import React, { useEffect, useState, useRef } from "react";
 
-export default function ModalUpdateBonus({updateBonusModal,setUpdateBonusModal, id, kdGel,namaGel,idItem,bonusDaftar,bonusRegistrasi,onAfterUpdate,groupGelombang}) {
-//console.log('modal');
-//console.log(updateBonusModal);
-const [bonus, setBonus] = useState([]);
-const [kodeGelombang, setKodeGelombang] = useState('');
-  const [namaGelombang, setNamaGelombang] = useState('');
+import {
+    LoadingIcon,
+    Lucide,
+    Modal,
+    ModalBody,
+    ModalFooter,
+    ModalHeader,
+    Notification
+} from "@/base-components";
 
-  const [bonusDaftarInput, setBonusDaftarInput] = useState('');
-  const successNotification = useRef();
+import {
+    getFeePendaftaran,
+    getGelombangAdmin,
+    updateBonusDaftar
+} from "@/utils/api";
 
-  const [bonusRegistrasiInput, setBonusRegistrasiInput] = useState('');
+export default function ModalUpdateBonus({
+    updateBonusModal,
+    setUpdateBonusModal,
+    id,
+    kdGel,
+    namaGel,
+    idItem,
+    bonusDaftar,
+    bonusRegistrasi,
+    onAfterUpdate,
+    groupGelombang
+}) {
 
-  const [modal, setModal] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
+    const [bonus, setBonus] = useState([]);
+
+    const [kodeGelombang, setKodeGelombang] = useState("");
+    const [namaGelombang, setNamaGelombang] = useState("");
+
+    const [bonusDaftarInput, setBonusDaftarInput] = useState("");
+    const [bonusRegistrasiInput, setBonusRegistrasiInput] = useState("");
+
+    const [loading, setLoading] = useState(false);
+
+    const successNotification = useRef();
+
+    // Jenis item
+    const nama = {
+        1: "Reguler",
+        2: "Dual Degree Nasional",
+        3: "Dual Degree HELP",
+        4: "Dual Degree DNUI"
+    }[idItem] || "Pasca Sarjana";
 
 
-  var nama;
-
-  if(idItem == 1){
-    nama = 'Reguler';
-  }else if (idItem == 2) {
-      nama = 'Dual Degree Nasional';
-  }else if (idItem == 3) {
-    nama = 'Dual Degree HELP';
-  }else if (idItem == 4) {
-    nama = 'Dual Degree DNUI';
-  }else{
-    nama = 'Pasca Sarjana';
-
-  }
-
-
-
-
-
-   useEffect(() => {
-       getGelombangAdmin().then(({ data }) => {
-           setBonus(data);
-       })
-   }, []);
-
-
-
-
+    // Ambil data gelombang
     useEffect(() => {
-        async function setInput() {
-                setKodeGelombang(kdGel);
-                setNamaGelombang(namaGel);
-                setBonusDaftarInput(bonusDaftar);
-                setBonusRegistrasiInput(bonusRegistrasi);
+
+        const fetchGelombang = async () => {
+
+            try {
+
+                const response = await getGelombangAdmin();
+
+                console.log("Response Gelombang:", response.data);
+
+                const result = Array.isArray(response.data)
+                    ? response.data
+                    : Array.isArray(response.data?.data)
+                        ? response.data.data
+                        : [];
+
+                setBonus(result);
+
+            } catch (error) {
+
+                console.error("Gagal mengambil data gelombang:", error);
+
+                setBonus([]);
+
+            }
+
+        };
+
+        fetchGelombang();
+
+    }, []);
+
+
+    // Set nilai input ketika modal dibuka atau data berubah
+    useEffect(() => {
+
+        if (updateBonusModal) {
+
+            setKodeGelombang(kdGel ?? "");
+            setNamaGelombang(namaGel ?? "");
+
+            setBonusDaftarInput(bonusDaftar ?? "");
+            setBonusRegistrasiInput(bonusRegistrasi ?? "");
+
         }
 
-        setInput()
-    }, [kdGel,bonusDaftar,bonusRegistrasi])
+    }, [
+        updateBonusModal,
+        kdGel,
+        namaGel,
+        bonusDaftar,
+        bonusRegistrasi
+    ]);
 
 
+    // Handler input
+    const handleKodeGelombang = (event) => {
+        setKodeGelombang(event.target.value);
+    };
 
 
-     const handleNamaGelombang= (event) => {
+    const handleBonusDaftarInput = (event) => {
+        setBonusDaftarInput(event.target.value);
+    };
 
 
-           setNamaGelombang(event.target.value);
-        }
+    const handleBonusRegistrasiInput = (event) => {
+        setBonusRegistrasiInput(event.target.value);
+    };
 
 
-    const handleKodeGelombang= (event) => {
-
-          setKodeGelombang(event.target.value);
-       }
-
-       const handleBonusDaftarInput= (event) => {
-
-        //  console.log(event.target.value);
-             setBonusDaftarInput(event.target.value);
-          }
-
-          const handleBonusRegistrasiInput = (event) => {
-                setBonusRegistrasiInput(event.target.value);
-             }
-
-
-
+    // Submit update
     const onSubmitEventHandler = async (event) => {
-      event.preventDefault();
-      setLoading(true);
 
-      try {
-         const response = await updateBonusDaftar({
-             "str_kd_gel": kodeGelombang,
-             "bonus_daftar": bonusDaftarInput,
-             "bonus_registrasi": bonusRegistrasiInput,
-             "str_kd_group_gel": groupGelombang,
-             "id_item": idItem,
-         }, parseInt(id));
-         const { data } = await getFeePendaftaran(10);
-            onAfterUpdate(data);
-            setMessage(response);
+        event.preventDefault();
+
+        if (loading) return;
+
+        setLoading(true);
+
+        try {
+
+            const response = await updateBonusDaftar(
+                {
+                    str_kd_gel: kodeGelombang,
+                    bonus_daftar: bonusDaftarInput,
+                    bonus_registrasi: bonusRegistrasiInput,
+                    str_kd_group_gel: groupGelombang,
+                    id_item: idItem
+                },
+                parseInt(id, 10)
+            );
+
+            const result = await getFeePendaftaran(10);
+
+            if (onAfterUpdate) {
+                onAfterUpdate(result.data);
+            }
+
+            console.log("Update berhasil:", response.data);
+
+            setUpdateBonusModal(false);
+
+            successNotification.current?.showToast();
+
+        } catch (error) {
+
+            console.error("Gagal update bonus:", error);
+
+            alert(
+                error.response?.data?.message ||
+                error.message ||
+                "Terjadi kesalahan saat mengubah data."
+            );
+
+        } finally {
+
             setLoading(false);
-      }catch (error) {
-          alert(error);
-      }finally {
-          setLoading(false)
-          successNotification.current.showToast();
-          setUpdateBonusModal(false);
-      }
 
-  }
+        }
 
-// console.log(updateBonusModal);
+    };
+
 
     return (
         <>
-           <Modal show={updateBonusModal} onHidden={() => setUpdateBonusModal(false)}>
+            <Modal
+                show={updateBonusModal}
+                onHidden={() => setUpdateBonusModal(false)}
+            >
+
                 <ModalHeader>
-
-                        Update Bonus
-
+                    Update Bonus
                 </ModalHeader>
+
                 <ModalBody className="grid grid-cols-12 gap-4 gap-y-3">
-                <div className="col-span-12 sm:col-span-12">
-                        <label htmlFor="modal-form-1" className="form-label">
-                          Nama  Gelombang
+
+                    {/* Nama Gelombang */}
+                    <div className="col-span-12 sm:col-span-12">
+
+                        <label className="form-label">
+                            Nama Gelombang
                         </label>
-                        <select id="modal-form-6" className="form-control" value={kodeGelombang} onChange={handleKodeGelombang}>
-                              {
-                                  bonus.map((data, index) =>(
-                                      <option className="form-control" key={index} value={data.str_kd_gel}>{data.str_nm_gel}</option>
-                                  ))
-                              }
-                          </select>
+
+                        <select
+                            className="form-control"
+                            value={kodeGelombang}
+                            onChange={handleKodeGelombang}
+                        >
+
+                            <option value="">
+                                Pilih Gelombang
+                            </option>
+
+                            {bonus.map((data, index) => (
+
+                                <option
+                                    key={data.str_kd_gel ?? index}
+                                    value={data.str_kd_gel}
+                                >
+                                    {data.str_nm_gel}
+                                </option>
+
+                            ))}
+
+                        </select>
+
                     </div>
 
 
+                    {/* Jenis */}
                     <div className="col-span-12 sm:col-span-12">
-                         <label htmlFor="modal-form-1" className="form-label">
-                           Jenis
-                         </label>
-                         <input id="modal-form-1" type="text" className="form-control" placeholder="masukan jenis..." value={nama}/>
-                     </div>
 
-                 <div className="col-span-12 sm:col-span-12">
-                      <label htmlFor="modal-form-1" className="form-label">
-                        Bonus Daftar
-                      </label>
-                      <input id="modal-form-1" type="text" className="form-control" placeholder="masukan fee..." value={bonusDaftarInput} onChange={handleBonusDaftarInput} />
-                  </div>
+                        <label className="form-label">
+                            Jenis
+                        </label>
+
+                        <input
+                            type="text"
+                            className="form-control"
+                            value={nama}
+                            readOnly
+                        />
+
+                    </div>
 
 
-                  <div className="col-span-12 sm:col-span-12">
-                       <label htmlFor="modal-form-1" className="form-label">
-                         Bonus Registrasi
-                       </label>
-                       <input id="modal-form-1" type="text" className="form-control" placeholder="masukan fee..." value={bonusRegistrasiInput} onChange={handleBonusRegistrasiInput} />
-                   </div>
+                    {/* Bonus Daftar */}
+                    <div className="col-span-12 sm:col-span-12">
 
+                        <label className="form-label">
+                            Bonus Daftar
+                        </label>
+
+                        <input
+                            type="number"
+                            className="form-control"
+                            placeholder="Masukkan bonus daftar..."
+                            value={bonusDaftarInput}
+                            onChange={handleBonusDaftarInput}
+                        />
+
+                    </div>
+
+
+                    {/* Bonus Registrasi */}
+                    <div className="col-span-12 sm:col-span-12">
+
+                        <label className="form-label">
+                            Bonus Registrasi
+                        </label>
+
+                        <input
+                            type="number"
+                            className="form-control"
+                            placeholder="Masukkan bonus registrasi..."
+                            value={bonusRegistrasiInput}
+                            onChange={handleBonusRegistrasiInput}
+                        />
+
+                    </div>
 
                 </ModalBody>
 
 
                 <ModalFooter>
-                    <button type="button"
-                            className="btn btn-outline-secondary w-20 mr-1"
-                          onClick={() => setUpdateBonusModal(false)}
+
+                    <button
+                        type="button"
+                        className="btn btn-outline-secondary w-20 mr-1"
+                        onClick={() => setUpdateBonusModal(false)}
+                        disabled={loading}
                     >
                         Cancel
                     </button>
-                    <button type="button" className="btn btn-primary w-20" onClick={onSubmitEventHandler}>
-                    {loading && (
-                             <LoadingIcon icon="oval" color="white" className="h-3 mb-1 mt-1" />)}
-                         {!loading && "Ubah"}
+
+
+                    <button
+                        type="button"
+                        className="btn btn-primary w-20"
+                        onClick={onSubmitEventHandler}
+                        disabled={loading}
+                    >
+
+                        {loading ? (
+
+                            <LoadingIcon
+                                icon="oval"
+                                color="white"
+                                className="h-3 mb-1 mt-1"
+                            />
+
+                        ) : "Ubah"}
+
                     </button>
+
                 </ModalFooter>
+
             </Modal>
 
-            <Notification getRef={(el)=> {successNotification.current = el; }} className="flex">
-                <Lucide icon="CheckCircle" className="text-warning" />
-                <div className="ml-4 mr-4">
-                    <div className="font-medium">Sukses Mengubah data</div>
-                    <div className="text-slate-500 mt-1">
 
+            {/* Notification */}
+            <Notification
+                getRef={(el) => {
+                    successNotification.current = el;
+                }}
+                className="flex"
+            >
+
+                <Lucide
+                    icon="CheckCircle"
+                    className="text-success"
+                />
+
+                <div className="ml-4 mr-4">
+
+                    <div className="font-medium">
+                        Sukses Mengubah Data
                     </div>
+
+                    <div className="text-slate-500 mt-1">
+                        Data bonus berhasil diperbarui.
+                    </div>
+
                 </div>
+
             </Notification>
+
         </>
-    )
+    );
+
 }

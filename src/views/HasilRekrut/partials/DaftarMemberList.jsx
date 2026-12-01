@@ -1,10 +1,9 @@
 import React from "react";
 import DaftarMemberItemList from "@/views/HasilRekrut/partials/DaftarMemberItemList";
 
-export default function DaftarMahasisist({ daftarMember, onAfterUpdateAdmin,  setAlert, setMessage, setStatus, nomer }) {
+export default function DaftarMahasisist({ daftarMember, onAfterUpdateAdmin,  setAlert, setMessage, setStatus, nomer,program,idTahunAjaran }) {
     const dataMember = daftarMember.filter((data) => data.id !== '1');
 
-//console.log(dataMember);
     return(
         <div className="overflow-x-auto">
 
@@ -32,6 +31,8 @@ export default function DaftarMahasisist({ daftarMember, onAfterUpdateAdmin,  se
                                 aplikan={data.jumlah_aplikan}
                                 cama={data.jumlah_cama}
                                 mahasiswa = {data.jml_mahasiswa}
+                                program={program}
+                                idTahunAjaran={idTahunAjaran}
 
                             />
                         ))

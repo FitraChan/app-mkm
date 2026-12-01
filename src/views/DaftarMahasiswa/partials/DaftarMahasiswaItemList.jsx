@@ -15,7 +15,8 @@ export default function DaftarMahasiswaItemList({ nomer, id, namaLengkap, tahun,
     const tahunAjaran = tahun === null ? "": tahun.split("/")[0];
     const [detailModal, setDetailModal] = useState(false);
 
-    console.log('bonusDaftarReg',bonusDaftarReg)
+   //console.log('bnsGelombang',bonusGelombangReg);
+   
 
     const bnsGelombang = bonusGelombangReg === undefined ? "0":bonusGelombangReg;
     const bnsDaftar = bonusDaftarReg === undefined ? "0":bonusDaftarReg;
@@ -27,7 +28,15 @@ export default function DaftarMahasiswaItemList({ nomer, id, namaLengkap, tahun,
         }else if (status.mahasiswa == null) {
             state = 'Cama';
         }else{
+
+         
+            
             state = 'Mahasiswa';
+        }
+        if(status != ''){
+                        state = 'Mahasiswa';
+
+
         }
 
         return state;
@@ -83,7 +92,10 @@ export default function DaftarMahasiswaItemList({ nomer, id, namaLengkap, tahun,
                            <div className="text-center sm:text-right sm:ml-auto mt-10 sm:mt-15">
                                <div className="text-base text-slate-500">Bonus Daftar</div>
                                <div className="text-xl text-primary font-medium mt-2">
-                                   {formatRupiah(bnsDaftar === 0 ? "0": bnsDaftar.toString(), "Rp")}
+                                   {formatRupiah(
+    bnsDaftar?.toString() ?? "0",
+    "Rp"
+)}
                                </div>
                            </div>
                        </div>

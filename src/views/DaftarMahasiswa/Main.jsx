@@ -50,6 +50,9 @@ export default function DaftarMahasiswa({ setTitle }) {
     useEffect(() => {
         getCama(idTahunAjaran, idJurusan, idGelombang, program).then(({ data }) => {
 
+            console.log('getCama',data);
+            
+
             setDaftarMhs(data)
             setTotalItems(data.length);
 
@@ -59,7 +62,7 @@ export default function DaftarMahasiswa({ setTitle }) {
     useEffect(() => {
         getPdf(program).then(({ data }) => {
 
-            console.log('pdf',data);
+            //console.log('pdf',data);
             
             setDataPdf(data);
         })

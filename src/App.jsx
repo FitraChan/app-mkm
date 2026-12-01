@@ -54,6 +54,9 @@ export default function App() {
         putAccessToken(accessToken);
         const { data } = await getUserLogged();
 
+        console.log('dataUser',data);
+        
+
         setAuthedUser(data);
 
     }
@@ -70,7 +73,7 @@ export default function App() {
     }
 
 
- // console.log(authedUser);
+  console.log('auth',authedUser);
 
 
     if(authedUser === null) {
@@ -101,7 +104,7 @@ export default function App() {
                               <Route path="/daftar-member" element={<DaftarMember setTitle={titleChange} /> } />
                               <Route path="/daftar-cama" element={<DaftarCama setTitle={titleChange} /> } />
                               <Route path="/daftar-aplikan" element={<DaftarAplikan setTitle={titleChange} /> } />
-                              <Route path="/detail/:id/:nama" element={<DetailMember setTitle={setTitle} /> } />
+                              <Route path="/detail/:id/:nama/:program/:idTahun" element={<DetailMember setTitle={setTitle} /> } />
                               <Route path="/bonus-gelombang" element={<DaftarGelombangAdmin setTitle={setTitle} />} />
                               <Route path="/bonus-daftar" element={<BonusDaftar setTitle={titleChange} /> } />
                               <Route path="/pengumuman/admin" element={<PengumumanAdmin setTitle={titleChange} />} />

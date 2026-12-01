@@ -35,61 +35,64 @@ export default function DaftarMahasiswaList({ daftarMahasiswa = [], nomer = 1, p
 
                         sortedMahasiswa.map((data, index) => {
 
-                          //  console.log('program',program,' data', data?.bonus_daftar_reg.bonus_daftar);
+                            console.log('program',data?.bonus_gelombang_reg?.bonus_registrasi);
                             
 
-                            const aplikan =  program === 2
+                            const aplikan =  program == 2
                                     ? 0
                                     : data?.aplikan;
 
-                            const jurusan =  program === 2
+                            const jurusan =  program == 2
                                     ? data?.prodi?.str_nm_prodi
                                     :  aplikan?.prodi?.str_nm_prodi ?? "0";
 
                          const status =
-                            Number(program) === 2
+                            Number(program) == 2
                                 ? data?.str_kd_cm ?? 0
                                 : aplikan?.cama ?? 0;
-                            const gelombang =  program === 2
+                            const gelombang =  program == 2
                                     ? data.gelombang?.str_nm_gel
                                     : 
                                 aplikan?.gelombang?.str_nm_gel ?? 0;
 
-                            const bonusDaftarReg = Number(program) === 2
+                            const bonusDaftarReg = Number(program) == 2
                                     ? data?.bonus_daftar_reg?.bonus_daftar
                                     :
                                 aplikan?.bol_cama === 0
                                     ? 0
                                     : aplikan?.bonus_daftar_reg?.bonus_daftar ?? 0;
 
-                            const bonusGelombangReg = program === 2
+                            const bonusGelombangReg = program == 2
                                     ? data?.bonus_gelombang_reg?.bonus_registrasi
                                     :
                                 aplikan?.bol_cama === 0
                                     ? 0
                                     : aplikan?.bonus_gelombang_reg?.bonus_registrasi ?? 0;
 
-                            const bonusDaftarInter = program === 2
+                            const bonusDaftarInter = program == 2
                                     ? 0
                                     :
                                 aplikan?.bol_cama === 0
                                     ? 0
                                     : aplikan?.bonus_daftar_inter.fee_inter ?? 0;
 
-                            const bonusGelombangInter = program === 2
+                            const bonusGelombangInter = program == 2
                                     ? 0
                                     :
                                 aplikan?.bol_cama === 0
                                     ? 0
                                     : aplikan?.bonus_gelombang_inter.fee_inter ?? 0;
 
-                            const pendaftaran =  program === 2
+                            const pendaftaran =  program == 2
                                     ? data?.tgl_trs_registrasi
                                     :
                                 aplikan?.bol_cama === 1 &&
                                 aplikan?.cama?.pendaftaran?.dt_tgl_transaksi
                                     ? aplikan.cama.pendaftaran?.dt_tgl_transaksi
                                     : "0";
+
+                                   // console.log('bonusGelombangReg', bonusGelombangReg);
+                                    
 
                             return (
                                 <DaftarMahasiswaItemList

@@ -3,7 +3,7 @@ import axios from "axios";
 //import Cookies from 'js-cookie';
 
 const BASE_URL = 'https://pembayaran.stikom-bali.ac.id/api/api';
-// const BASE_URL = 'http://127.0.0.1:8000/api';
+//const BASE_URL = 'http://localhost/api_2026_mgm/api';
 //const IMAGE_URL = 'http://127.0.0.1:8000/api/storage';
 
 //const cookies = new Cookies();
@@ -16,43 +16,47 @@ function putAccessToken(accessToken) {
     return localStorage.setItem('accessToken', accessToken);
 }
 
+// async function fetchWithToken(url, options = {}) {
+//     return fetch(url, {
+//         ...options,
+//         headers: {
+//             ...options.headers,
+//             Authorization: `Bearer ${getAccessToken()}`,
+//             referrerPolicy: "unsafe_url"
+//         }
+//     });
+// }
 async function fetchWithToken(url, options = {}) {
-    return fetch(url, {
+
+    const response = await fetch(url, {
         ...options,
         headers: {
             ...options.headers,
-            Authorization: `Bearer ${getAccessToken()}`,
-            referrerPolicy: "unsafe_url"
-        }
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${getAccessToken()}`,
+        },
+        referrerPolicy: "unsafe-url"
     });
+
+    if (response.status === 401) {
+
+        localStorage.removeItem('accessToken');
+        // localStorage.removeItem('user');
+
+        //  window.location.href = '/login';
+
+        throw new Error('Session expired. Silakan login kembali.');
+    }
+
+    return response;
 }
 
 async function getUserLogged() {
-    const response = await  fetchWithToken(`${BASE_URL}/profile`);
+    const response = await fetchWithToken(`${BASE_URL}/profile`);
     const responseJson = await response.json();
     return { data: responseJson };
 }
-// async function login({ email, password }) {
-//    const response = await fetch(`${BASE_URL}/login`, {
-//        method: 'POST',
-//        headers: {
-//            'Content-Type': 'application/json',
-//        },
-//        body: JSON.stringify({ email, password})
-//    });
 
-//    const responseJson = await response.json();
-
-//    // ✅ Kalau status bukan 2xx → lempar error
-//    if (!response.ok) {
-//        throw new Error(responseJson.message || "Login gagal");
-//    }
-
-//    return {
-//        token: responseJson.access_token,
-//        message: responseJson.message
-//    };
-// }
 
 async function login({ email, password }) {
     try {
@@ -73,76 +77,75 @@ async function login({ email, password }) {
                 error.response.data.message || "Login gagal"
             );
         }
-
         // Kalau network error
         throw new Error("Tidak dapat terhubung ke server");
     }
 }
 
 function getCookie(name) {
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) return parts.pop().split(';').shift();
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
 }
 
 async function register(payload) {
-  const response = await fetch(`${BASE_URL}/register`, {
-     method: 'POST',
-     headers: {
-         'Content-Type': 'application/json'
-     },
-     body: JSON.stringify(payload)
- });
+    const response = await fetch(`${BASE_URL}/register`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    });
 
- const responseJson = await response.json();
+    const responseJson = await response.json();
 
- if(responseJson.error === true) {
-     const message = JSON.stringify(responseJson.message);
-     throw new Error(message);
- }
+    if (responseJson.error === true) {
+        const message = JSON.stringify(responseJson.message);
+        throw new Error(message);
+    }
 
- return { response: false, status: 'sukses register' };
+    return { response: false, status: 'sukses register' };
 }
 
 async function forgotPassword(payload) {
-  const response = await fetch(`${BASE_URL}/forgot-password`, {
-     method: 'POST',
-     headers: {
-         'Content-Type': 'application/json'
-     },
-     body: JSON.stringify(payload)
- });
+    const response = await fetch(`${BASE_URL}/forgot-password`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    });
 
- const responseJson = await response.json();
+    const responseJson = await response.json();
 
- if(responseJson.error === true) {
-     const message = JSON.stringify(responseJson.message);
-     throw new Error(message);
- }
+    if (responseJson.error === true) {
+        const message = JSON.stringify(responseJson.message);
+        throw new Error(message);
+    }
 
- return { response: responseJson, status: 'sukses register' };
+    return { response: responseJson, status: 'sukses register' };
 }
 
 
 async function resetPassword(payload) {
-  const response = await fetch(`${BASE_URL}/resetPassword`, {
-     method: 'POST',
-     headers: {
-         'Content-Type': 'application/json'
-     },
-     body: JSON.stringify(payload)
- });
+    const response = await fetch(`${BASE_URL}/resetPassword`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    });
 
- const responseJson = await response.json();
+    const responseJson = await response.json();
 
- //console.log(responseJson);
+    //console.log(responseJson);
 
- if(responseJson.error === true) {
-     const message = JSON.stringify(responseJson.message);
-     throw new Error(message);
- }
+    if (responseJson.error === true) {
+        const message = JSON.stringify(responseJson.message);
+        throw new Error(message);
+    }
 
- return { response: responseJson, status: 'sukses register' };
+    return { response: responseJson, status: 'sukses register' };
 }
 
 //profile
@@ -150,7 +153,7 @@ async function resetPassword(payload) {
 
 async function putProfile(payload) {
 
-    
+
     const response = await fetchWithToken(`${BASE_URL}/updateProfile`, {
         method: 'POST',
         headers: {
@@ -161,7 +164,7 @@ async function putProfile(payload) {
 
     const responseJson = await response.json();
 
-    return { message: responseJson.message};
+    return { message: responseJson.message };
 }
 
 async function getCama(thn_ajaran = 0, jurusan = 0, gelombang = 0, program = 0) {
@@ -186,8 +189,8 @@ async function getCama(thn_ajaran = 0, jurusan = 0, gelombang = 0, program = 0) 
     }
 }
 
-async function getBonus(program) {
-    const response = await fetchWithToken(`${BASE_URL}/bonusMember/${program}`);
+async function getBonus(program, idTahunAjaran) {
+    const response = await fetchWithToken(`${BASE_URL}/bonusMember/${program}/${idTahunAjaran}`);
     const responseJson = await response.json();
 
     return { data: responseJson };
@@ -206,8 +209,8 @@ async function getAdmin() {
     return { data: responseJson };
 }
 
-async function getHasilRekrut() {
-    const response = await fetchWithToken(`${BASE_URL}/hasilRekrut`);
+async function getHasilRekrut(program, idTahunAjaran) {
+    const response = await fetchWithToken(`${BASE_URL}/hasilRekrut/${program}/${idTahunAjaran}`);
     const responseJson = await response.json();
     return { data: responseJson };
 }
@@ -236,7 +239,7 @@ async function updateMemberToAdmin(id) {
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({"id_level": 99})
+        body: JSON.stringify({ "id_level": 99 })
     });
 
     const responseJson = await response.json();
@@ -260,11 +263,11 @@ async function getGelombangAdmin() {
     const response = await fetchWithToken(`${BASE_URL}/getGelombang`);
     const responseJson = await response.json();
 
-    return { data: responseJson};
+    return { data: responseJson };
 }
 
-async function getDetailBonus(gelombang,program) {
-    const response = await fetchWithToken(`${BASE_URL}/detail_bonus/${gelombang}/${program}`);
+async function getDetailBonus(gelombang, program, idTahunAjaran) {
+    const response = await fetchWithToken(`${BASE_URL}/detail_bonus/${gelombang}/${program}/${idTahunAjaran}`);
     const responseJson = await response.json();
 
     return { data: responseJson };
@@ -274,7 +277,7 @@ async function getPendapatan() {
     const response = await fetchWithToken(`${BASE_URL}/komisi_today`);
 
     const responseJson = await response.json();
-  //console.log(responseJson);
+    //console.log(responseJson);
 
 
     return { data: responseJson };
@@ -282,7 +285,7 @@ async function getPendapatan() {
 
 async function getFeeGelombang() {
     const response = await fetchWithToken(`${BASE_URL}/getFeeGelombang`);
-    const responseJson = await  response.json();
+    const responseJson = await response.json();
 
     return { data: responseJson };
 }
@@ -310,7 +313,7 @@ async function updatePasswordAdmin(payload) {
 
     const responseJson = await response.json();
 
-    return {message: responseJson.message, status: responseJson.data};
+    return { message: responseJson.message, status: responseJson.data };
 }
 
 async function updatePasswordLewatAdmin(payload) {
@@ -324,7 +327,7 @@ async function updatePasswordLewatAdmin(payload) {
 
     const responseJson = await response.json();
 
-    return {message: responseJson.message, status: responseJson.data};
+    return { message: responseJson.message, status: responseJson.data };
 }
 
 // tahun ajaran
@@ -332,7 +335,7 @@ async function getTahunAjaran() {
     const response = await fetch(`${BASE_URL}/tahun`);
     const responseJson = await response.json();
 
-  //  console.log(responseJson);
+    //  console.log(responseJson);
     return responseJson;
 }
 
@@ -418,12 +421,12 @@ async function updateBonusGelombang(payload, id) {
     return responseJson.message;
 }
 
-async function getMemberAdminDetail(id) {
-    const response = await fetchWithToken(`${BASE_URL}/getMemberAdmin/${id}`)
-    const responseJson = await  response.json();
+async function getMemberAdminDetail(id, program, idTahun) {
+    const response = await fetchWithToken(`${BASE_URL}/getMemberAdmin/${id}/${program}/${idTahun}`)
+    const responseJson = await response.json();
 
-//console.log(responseJson);
-    return { data: responseJson.data, profile: responseJson.us, bonus: responseJson.bonus, rekrut : responseJson.rekrut };
+    //console.log(responseJson);
+    return { data: responseJson.data, profile: responseJson.us, bonus: responseJson.bonus, rekrut: responseJson.rekrut };
 }
 
 async function deleteBonusDaftar(id) {
@@ -485,8 +488,8 @@ async function getJurusan(limit = 100) {
     const response = await fetchWithToken(`${BASE_URL}/prodi/${limit}`);
     const responseJson = await response.json();
 
-  //  console.log(responseJson);
-    return {data: responseJson };
+    //  console.log(responseJson);
+    return { data: responseJson };
 }
 
 
@@ -496,7 +499,7 @@ async function getDaftarMahasiswa(thn_ajaran = '', jurusan = '') {
     const responseJson = await response.json();
 
 
-    return {data: responseJson.data};
+    return { data: responseJson.data };
 }
 
 async function getDaftarCama(thn_ajaran = '', jurusan = '') {
@@ -504,13 +507,13 @@ async function getDaftarCama(thn_ajaran = '', jurusan = '') {
     const responseJson = await response.json();
 
 
-    return {data: responseJson.data};
+    return { data: responseJson.data };
 }
 
 async function getDaftarMember(thn_ajaran = '', jurusan = '') {
     const response = await fetchWithToken(`${BASE_URL}/siswa?thn_ajaran=${thn_ajaran}&jurusan=${jurusan}`);
     const responseJson = await response.json();
-    return {data: responseJson.data};
+    return { data: responseJson.data };
 }
 
 
@@ -524,10 +527,10 @@ async function postPengumuman(payload) {
     const responseJson = await response.json();
 
     if (responseJson.error === false) {
-        return { message: responseJson.message, error: true};
+        return { message: responseJson.message, error: true };
     }
 
-    return {message: responseJson.message, error: false };
+    return { message: responseJson.message, error: false };
 }
 
 async function updatePengumuman(payload, id) {
@@ -605,8 +608,8 @@ async function getTotalAll() {
     return { data: responseJson.data2, total: responseJson.total };
 }
 
-async function getBonusPdfDetail(program) {
-    const response = await fetchWithToken(`${BASE_URL}/detail_bonus_pdf/${program}`);
+async function getBonusPdfDetail(program, idTahunAjaran) {
+    const response = await fetchWithToken(`${BASE_URL}/detail_bonus_pdf/${program}/${idTahunAjaran}`);
     const responseJson = await response.json();
 
     return { data: responseJson.total };
@@ -635,7 +638,7 @@ export {
     deleteBonusDaftar,
     getJurusan,
     getPendapatan,
-    getDaftarMahasiswa,   
+    getDaftarMahasiswa,
     getCama,
     getAnggota,
     getFeePendaftaran,
@@ -648,9 +651,9 @@ export {
     getMemberAdminDetail,
     getPengumuman,
     postPengumuman,
-     updatePengumuman,
-     detailPengumuman,
-     deletePengumumanApi,
+    updatePengumuman,
+    detailPengumuman,
+    deletePengumumanApi,
     updateMemberToAdmin,
     getPdf,
     getPdfAdmin,

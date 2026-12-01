@@ -1,61 +1,53 @@
-import {Lucide, Tippy} from "@/base-components";
-import {useEffect, useState} from "react";
-import {getBonus, getPdf} from "@/utils/api";
-import {rupiah} from "@/utils/currency";
+import { Lucide, Tippy } from "@/base-components";
+import { useEffect, useState } from "react";
+import { getBonus, getPdf } from "@/utils/api";
 import formatRupiah from "@/utils/FormatRupiah";
 
-/* Fungsi formatRupiah */
-
 export default function ReportMember() {
-    const [jmlMahasiswa, setJmlMahasiswa] = useState('');
-    const [jmlAplikan, setJmlAplikan] = useState('');
-    const [jmlCama, setJmlCama] = useState('');
-    const [bonus, setBonus] = useState('');
+    const [jmlAplikan, setJmlAplikan] = useState([]);
+    const [bonus, setBonus] = useState(0);
 
-
+    // Ambil data bonus
     useEffect(() => {
-        getBonus().then(({data}) => {
-            // data.map((data) => setBonus(data.total));
+        getBonus()
+            .then(({ data }) => {
+                console.log("Data Bonus:", data);
 
-        //    console.log(data);
-        setBonus(data.total)
-        })
+                setBonus(Number(data.total) || 0);
+            })
+            .catch((error) => {
+                console.error("Gagal mengambil data bonus:", error);
+            });
     }, []);
 
-  //  var total = 0;
-
-  //  console.log(bonus);
-
-  //  const totalBonus = () => {
- //console.log(bonus);
-
-       var total = 0;
-
-          for (var i = 0; i < bonus.length; i++) {
-
-            total += bonus[i].bonus;
-          }
-
+    // Ambil data mahasiswa
     useEffect(() => {
-        getPdf().then(({ data }) => {
-            setJmlAplikan(data);
+        getPdf()
+            .then(({ data }) => {
+                console.log("Data PDF:", data);
 
-        })
+                setJmlAplikan(Array.isArray(data) ? data : []);
+            })
+            .catch((error) => {
+                console.error("Gagal mengambil data PDF:", error);
+            });
     }, []);
 
-    var totAplikan = 0;
-    var totCama = 0;
-    var totMhs = 0;
+    // Hitung total aplikan, cama, mahasiswa
+    const totAplikan = jmlAplikan.reduce(
+        (total, item) => total + (Number(item.jumlah_aplikan) || 0),
+        0
+    );
 
-    for (var i = 0; i < jmlAplikan.length; i++) {
+    const totCama = jmlAplikan.reduce(
+        (total, item) => total + (Number(item.jumlah_cama) || 0),
+        0
+    );
 
-      totAplikan +=  parseInt(jmlAplikan[i].jumlah_aplikan);
-       totCama += parseInt(jmlAplikan[i].jumlah_cama);
-       totMhs += parseInt(jmlAplikan[i].jml_mahasiswa);
-
-
-    }
-
+    const totMhs = jmlAplikan.reduce(
+        (total, item) => total + (Number(item.jml_mahasiswa) || 0),
+        0
+    );
 
     return (
         <div className="grid grid-cols-12 gap-6">
@@ -64,12 +56,19 @@ export default function ReportMember() {
                     <h2 className="text-lg font-medium truncate mr-5">
                         General Report
                     </h2>
-                    <a href="" className="ml-auto flex items-center text-primary">
-                        <Lucide icon="RefreshCcw" className="w-4 h-4 mr-3" /> Reload
-                        Data
+
+                    <a
+                        href=""
+                        className="ml-auto flex items-center text-primary"
+                    >
+                        <Lucide icon="RefreshCcw" className="w-4 h-4 mr-3" />
+                        Reload Data
                     </a>
                 </div>
+
                 <div className="grid grid-cols-12 gap-6 mt-5">
+
+                    {/* Jumlah Aplikan */}
                     <div className="col-span-12 sm:col-span-6 xl:col-span-3 intro-y">
                         <div className="report-box zoom-in">
                             <div className="box p-5">
@@ -79,15 +78,19 @@ export default function ReportMember() {
                                         className="report-box__icon text-primary"
                                     />
                                 </div>
+
                                 <div className="text-2xl font-medium leading-8 mt-6">
                                     {totAplikan}
                                 </div>
+
                                 <div className="text-base text-slate-500 mt-1">
                                     Jumlah Aplikan
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    {/* Jumlah Cama */}
                     <div className="col-span-12 sm:col-span-6 xl:col-span-3 intro-y">
                         <div className="report-box zoom-in">
                             <div className="box p-5">
@@ -97,15 +100,19 @@ export default function ReportMember() {
                                         className="report-box__icon text-warning"
                                     />
                                 </div>
+
                                 <div className="text-2xl font-medium leading-8 mt-6">
                                     {totCama}
                                 </div>
+
                                 <div className="text-base text-slate-500 mt-1">
                                     Jumlah Cama
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    {/* Jumlah Mahasiswa */}
                     <div className="col-span-12 sm:col-span-6 xl:col-span-3 intro-y">
                         <div className="report-box zoom-in">
                             <div className="box p-5">
@@ -115,15 +122,19 @@ export default function ReportMember() {
                                         className="report-box__icon text-pending"
                                     />
                                 </div>
+
                                 <div className="text-2xl font-medium leading-8 mt-6">
                                     {totMhs}
                                 </div>
+
                                 <div className="text-base text-slate-500 mt-1">
                                     Jumlah Mahasiswa
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    {/* Total Bonus */}
                     <div className="col-span-12 sm:col-span-6 xl:col-span-3 intro-y">
                         <div className="report-box zoom-in">
                             <div className="box p-5">
@@ -132,19 +143,21 @@ export default function ReportMember() {
                                         icon="Wallet"
                                         className="report-box__icon text-success"
                                     />
+                                </div>
 
-                                </div>
                                 <div className="text-2xl font-medium leading-8 mt-6">
-                                    {formatRupiah(total.toString(), "Rp.")}
+                                    {formatRupiah(bonus.toString(), "Rp.")}
                                 </div>
+
                                 <div className="text-base text-slate-500 mt-1">
-                                    total bonus
+                                    Total Bonus
                                 </div>
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
-    )
+    );
 }

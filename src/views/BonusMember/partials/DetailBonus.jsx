@@ -6,6 +6,8 @@ import {rupiah} from "@/utils/currency";
 
 export default function DetailBonus({ detailBonus , program}) {
 
+    
+
  
    var gelombang = 0;
    if(program == 1 || program == 0){
@@ -21,14 +23,20 @@ export default function DetailBonus({ detailBonus , program}) {
 
             if(detailBonus.bonus_gelombang_reg == 0){
 
-               gelombang =  parseInt(detailBonus.bonus_daftar_reg.bonus_daftar ?? 0);
+               gelombang =  parseInt(detailBonus.bonus_daftar_reg?.bonus_daftar ?? 0);
             }else{
 
-                gelombang = parseInt(detailBonus.bonus_gelombang_reg.bonus_registrasi ?? 0);
+                gelombang = parseInt(detailBonus.bonus_gelombang_reg?.bonus_registrasi ?? 0);
+
+                //console.log('bonus', gelombang);
+                
             }
     }
   //
    const total =   gelombang;
+
+  
+   
 
 
 

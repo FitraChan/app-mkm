@@ -34,6 +34,9 @@ export default function DaftarBonusDaftar({ setTitle }) {
     useEffect(() => {
         getFeePendaftaran().then(({ data }) => {
 
+          
+            
+
             setDaftarMbm(data)
             setTotalItems(data[0].bonus.length);
         })

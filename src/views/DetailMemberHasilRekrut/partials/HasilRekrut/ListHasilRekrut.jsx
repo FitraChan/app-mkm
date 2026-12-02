@@ -65,6 +65,7 @@ console.log('daftarMember',daftarMember);
                                                     noHp={data.str_no_hp}
                                                     foto={data.gambar}
                                                     program = {1}
+                                                    str_kd_cm = {""}
                                                 />
 
                                                 :
@@ -91,7 +92,8 @@ console.log('daftarMember',daftarMember);
                                                             : data.aplikan.bonus_gelombang_reg
                                                     }
                                                     jurusan={data.aplikan.prodi?.str_nm_prodi}
-                                                     program = {1}
+                                                    program = {1}
+                                                    str_kd_cm = {""}
                                                 />
                                         );
                                     }
@@ -135,6 +137,7 @@ console.log('daftarMember',daftarMember);
                                                     }
                                                 jurusan={data.prodi?.str_nm_prodi ?? '-'}
                                                 program = {2}
+                                                str_kd_cm = {data.str_kd_cm}
                                             />
                                         );
                                     }

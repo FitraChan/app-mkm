@@ -3,13 +3,16 @@ import {Lucide, Tippy} from "@/base-components";
 import DetailHasilRekrut from "@/views/DetailMemberHasilRekrut/partials/HasilRekrut/DetailHasilRekrut";
 import logoStikom from "@/assets/images/logostikom.png"
 
-export default function HasilRekrutItem({no, index, namaLengkap,status,email, noHp, foto, daftarReg, gelombangReg, jurusan, program }) {
+export default function HasilRekrutItem({no, index, namaLengkap,status,email, noHp, foto, daftarReg, gelombangReg, jurusan, program,str_kd_cm }) {
     const [detailModal, setDetailModal] = useState(false);
+
+    console.log('namaLengkap',namaLengkap,'str_kd_cm',str_kd_cm,'status',status);
+    
 
     const state = () => {
         let state;
-
-       
+// sarjana
+       if(program == 1 || program == 0){
             if(status == null || status == 0){
                 state = 'Aplikan';
             }else if (status.mahasiswa == null && (program == 1 || program == 0)) {
@@ -19,6 +22,18 @@ export default function HasilRekrutItem({no, index, namaLengkap,status,email, no
             }
 
             return state;
+        }else{ // pasca sarjana
+            if(str_kd_cm == null){
+                state = 'Aplikan';
+            }else if (status == 0 && str_kd_cm != "") {
+                state = 'Cama';
+            }else{
+                state = 'Mahasiswa';
+            }
+
+            return state;
+
+        }   
 
         
     }

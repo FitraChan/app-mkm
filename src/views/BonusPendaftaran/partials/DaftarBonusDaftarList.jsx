@@ -2,6 +2,7 @@ import React from "react";
 import DaftarBonusDaftarItemList from "@/views/BonusPendaftaran/partials/DaftarBonusDaftarItemList";
 
 export default function DaftarBonusDaftarList({ nomer, daftarBonusDaftar,onAfterAddUpdateDelete }) {
+console.log('daftarBonusDaftar',daftarBonusDaftar);
 
 
 
